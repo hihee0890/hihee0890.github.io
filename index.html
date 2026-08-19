@@ -277,7 +277,11 @@ table.mx th.rowh{position:sticky;left:0;z-index:2;text-align:left;min-width:74px
 /* =========================================================
    1. 설문 문항 정의
    ========================================================= */
-const SUBJECTS = ["항해","기관","전기전자","체육","수학","영어","국어/사회","정보/컴퓨터","과학","실습/현장"];
+const DEPTS = [
+  {v:"nav", em:"🧭", t:"항해과"},
+  {v:"eng", em:"⚙️", t:"기관과"}
+];
+const DEPTNAME = {nav:"항해과", eng:"기관과"};
 
 const QUESTIONS = [
   /* ---- ① 취미 ---- */
@@ -326,17 +330,28 @@ const QUESTIONS = [
       {v:"gray",  em:"🩶", t:"회색"}
     ]},
 
-  { id:"subject", cat:"② 기호", type:"multi", max:2,
+  /* 학과에 따라 전공 과목 보기가 바뀝니다 (byDept) */
+  { id:"subject", cat:"② 기호", type:"multi", max:2, byDept:true,
     title:"좋아하는 과목은?", sub:"최대 2개",
     options:[
-      {v:"elec",  em:"⚡", t:"전기전자"},
+      /* 항해과 전공 */
+      {v:"nav_base", dept:"nav", em:"🧭", t:"항해기초"},
+      {v:"nav_ship", dept:"nav", em:"🚢", t:"선박운용"},
+      {v:"nav_law",  dept:"nav", em:"⚖️", t:"해사법규"},
+      {v:"nav_comm", dept:"nav", em:"📡", t:"해사통신"},
+      /* 기관과 전공 */
+      {v:"eng_base", dept:"eng", em:"⚙️", t:"기관기초"},
+      {v:"eng_ice",  dept:"eng", em:"🔥", t:"내연기관"},
+      {v:"elec",     dept:"eng", em:"⚡", t:"전기전자"},
+      {v:"eng_work", dept:"eng", em:"🔧", t:"공작 / 정비"},
+      /* 공통 */
       {v:"pe",    em:"🏃", t:"체육"},
       {v:"math",  em:"➗", t:"수학"},
       {v:"eng2",  em:"🌏", t:"영어"},
       {v:"kor",   em:"📖", t:"국어 / 사회"},
       {v:"it",    em:"💻", t:"정보 / 컴퓨터"},
       {v:"sci",   em:"🔬", t:"과학"},
-      {v:"prac",  em:"🚢", t:"실습 / 현장"}
+      {v:"prac",  em:"🛠️", t:"실습 / 현장"}
     ]},
 
   /* ---- ③ 학교생활 ---- */
@@ -621,11 +636,13 @@ const S = {
 };
 
 function blankDraft(){
-  const d={ grade:S.draft?S.draft.grade:"1", cls:S.draft?S.draft.cls:"", name:"", sid:"", answers:{} };
+  const d={ grade:S.draft?S.draft.grade:"1", dept:S.draft?S.draft.dept:null, cls:S.draft?S.draft.cls:"", name:"", sid:"", answers:{} };
   QUESTIONS.forEach(q=>{ if(q.type==="multi") d.answers[q.id]=[]; });
   return d;
 }
-function classKey(s){ return s.grade+"-"+s.cls; }
+function classKey(s){ return s.grade+"|"+(s.dept||"eng")+"|"+s.cls; }
+function clsLabel(key){ const [g,d,c]=key.split("|"); return g+"학년 "+(DEPTNAME[d]||d)+" "+c+"반"; }
+function deptOf(s){ return s.dept||"eng"; }
 function classes(){
   const m={}; S.students.forEach(s=>{ (m[classKey(s)]=m[classKey(s)]||[]).push(s); });
   return m;
@@ -710,7 +727,16 @@ function viewInfo(){
         </div>
         <div class="field">
           <label>반</label>
-          <input id="f-cls" type="text" inputmode="numeric" placeholder="예: 3" value="${esc(d.cls)}">
+          <select id="f-cls">
+            <option value="">선택</option>
+            ${[1,2,3,4].map(c=>`<option value="${c}" ${d.cls==c?"selected":""}>${c}반</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>학과</label>
+        <div class="chips">
+          ${DEPTS.map(x=>`<button type="button" class="chip ${d.dept===x.v?"on":""}" data-act="dept" data-v="${x.v}">${x.em} ${x.t}</button>`).join("")}
         </div>
       </div>
       <div class="field">
@@ -733,20 +759,22 @@ function viewQ(){
   const q=QUESTIONS[S.step];
   const a=S.draft.answers[q.id];
   const pct=Math.round((S.step)/QUESTIONS.length*100);
+  /* byDept 문항은 내 학과 전공 + 공통 과목만 보여줍니다 */
+  const opts = q.byDept ? q.options.filter(o=>!o.dept || o.dept===S.draft.dept) : (q.options||[]);
 
   let body="";
   if(q.type==="multi"){
-    body=`<div class="opts">${q.options.map(o=>`
+    body=`<div class="opts">${opts.map(o=>`
       <button class="opt ${a.includes(o.v)?"on":""}" data-act="multi" data-v="${esc(o.v)}">
         <span class="em">${o.em}</span><span>${o.t}</span><span class="ck">✓</span>
       </button>`).join("")}</div>`;
   } else if(q.type==="single"){
-    body=`<div class="opts ${q.cols===2?"two":""}">${q.options.map(o=>`
+    body=`<div class="opts ${q.cols===2?"two":""}">${opts.map(o=>`
       <button class="opt ${a===o.v?"on":""}" data-act="single" data-v="${esc(o.v)}">
         <span class="em">${o.em}</span><span>${o.t}</span><span class="ck">✓</span>
       </button>`).join("")}</div>`;
   } else if(q.type==="duel"){
-    body=`<div class="duel">${q.options.map(o=>`
+    body=`<div class="duel">${opts.map(o=>`
       <button class="${a===o.v?"on":""}" data-act="single" data-v="${esc(o.v)}">
         <span class="em">${o.em}</span><span>${o.t}</span>
       </button>`).join("")}</div>`;
@@ -765,7 +793,7 @@ function viewQ(){
   <div class="wrap">
     <div class="progwrap">
       <div class="progbar"><i style="width:${pct}%"></i></div>
-      <div class="progmeta"><span>${S.draft.name} · ${S.draft.grade}학년 ${S.draft.cls}반</span><span>${S.step+1} / ${QUESTIONS.length}</span></div>
+      <div class="progmeta"><span>${S.draft.name} · ${S.draft.grade}학년 ${DEPTNAME[S.draft.dept]} ${S.draft.cls}반</span><span>${S.step+1} / ${QUESTIONS.length}</span></div>
     </div>
     <div class="card">
       <span class="cat">${q.cat}</span>
@@ -793,7 +821,7 @@ function viewDone(){
     </div>
     <div class="card center" style="margin-top:14px">
       <h3 style="margin-bottom:4px">제출 완료! 🎉</h3>
-      <p class="muted" style="margin:0">${esc(s.name)} (${s.grade}학년 ${esc(s.cls)}반) 응답이 저장됐어.</p>
+      <p class="muted" style="margin:0">${esc(s.name)} (${s.grade}학년 ${DEPTNAME[deptOf(s)]} ${esc(s.cls)}반) 응답이 저장됐어.</p>
     </div>
 
     <div class="card">
@@ -855,7 +883,7 @@ function viewTeacher(){
     <div class="card" style="padding:12px">
       <div class="field" style="margin:0">
         <label>반 선택</label>
-        <select id="clssel">${keys.map(k=>`<option value="${k}" ${k===S.cls?"selected":""}>${k.replace("-","학년 ")}반 (${cmap[k].length}명)</option>`).join("")}</select>
+        <select id="clssel">${keys.map(k=>`<option value="${k}" ${k===S.cls?"selected":""}>${clsLabel(k)} (${cmap[k].length}명)</option>`).join("")}</select>
       </div>
     </div>`;
 
@@ -927,7 +955,7 @@ function panePairs(pairs,list){
     : `<div class="note">💡 추천 결과는 <b>참고용</b>입니다. 학생 이름을 두 번(A → B) 눌러 자리를 서로 바꿀 수 있어요.</div>`;
   return `
   <div class="card">
-    <h3>💞 추천 짝 목록 — ${S.cls.replace("-","학년 ")}반</h3>
+    <h3>💞 추천 짝 목록 — ${clsLabel(S.cls)}</h3>
     ${swapMsg}
     <div style="margin-top:12px">
       ${pairs.map((p,i)=>{
@@ -960,7 +988,7 @@ function paneStudent(list){
   return `
   <div class="card">
     <h3>🔍 ${esc(me.name)} 님과 잘 맞는 학생 TOP ${others.length}</h3>
-    <p class="muted" style="margin-top:-4px">${p.em} ${p.name} · ${me.grade}학년 ${esc(me.cls)}반 ${esc(me.sid||"")}</p>
+    <p class="muted" style="margin-top:-4px">${p.em} ${p.name} · ${clsLabel(classKey(me))} ${esc(me.sid||"")}</p>
     ${others.length? others.map((o,i)=>`
       <div class="topmatch">
         <span class="rk">${["🥇","🥈","🥉","4️⃣","5️⃣"][i]}</span>
@@ -1048,7 +1076,7 @@ function paneSeats(pairs,list){
 
   return `
   <div class="card">
-    <h3>🪑 자리 배치표 — ${S.cls.replace("-","학년 ")}반 <span class="muted" style="font-weight:400">${list.length}명 · ${pairs.length}개 책상</span></h3>
+    <h3>🪑 자리 배치표 — ${clsLabel(S.cls)} <span class="muted" style="font-weight:400">${list.length}명 · ${pairs.length}개 책상</span></h3>
     <div class="seatctl">
       <label>분단 수</label>
       <div class="stepper">
@@ -1062,7 +1090,7 @@ function paneSeats(pairs,list){
     ${selMsg}
     <div id="seatsheet">
       <div class="printonly" style="text-align:center;font-size:17px;font-weight:800;margin-bottom:10px">
-        ${S.cls.replace("-","학년 ")}반 자리 배치표
+        ${clsLabel(S.cls)} 자리 배치표
       </div>
       <div class="board">칠 판</div>
       <div class="boardnote">▲ 교실 앞쪽</div>
@@ -1131,10 +1159,10 @@ function csvCell(v){ const s=String(v==null?"":v); return /[",\n]/.test(s)?'"'+s
 function csvRows(rows){ return rows.map(r=>r.map(csvCell).join(",")).join("\n"); }
 
 function exportRaw(){
-  const head=["학년","반","이름","학번","성향요약"].concat(QUESTIONS.map(q=>q.title));
+  const head=["학년","학과","반","이름","학번","성향요약"].concat(QUESTIONS.map(q=>q.title));
   const rows=[head];
   S.students.forEach(s=>{
-    const r=[s.grade,s.cls,s.name,s.sid,persona(s).name];
+    const r=[s.grade,DEPTNAME[deptOf(s)],s.cls,s.name,s.sid,persona(s).name];
     QUESTIONS.forEach(q=>{
       const a=s.answers[q.id];
       if(q.type==="multi") r.push((a||[]).map(v=>OPTMAP[q.id][v].t).join(" / "));
@@ -1154,7 +1182,7 @@ function exportPairs(){
     pairs.forEach((p,i)=>{
       const m=p.members;
       const c=m.length>=2?compat(m[0],m[1]):null;
-      rows.push([k.replace("-","학년 ")+"반", i+1, m[0]?m[0].name:"", m[1]?m[1].name:"", m[2]?m[2].name:"",
+      rows.push([clsLabel(k), i+1, m[0]?m[0].name:"", m[1]?m[1].name:"", m[2]?m[2].name:"",
         p.score, c?c.parts.dorm:"", c?c.parts.taste:"", c?c.parts.value:"", c?c.parts.person:"",
         m.length>=2?commonTags(m[0],m[1]).join(" "):""]);
     });
@@ -1169,10 +1197,10 @@ function exportSeats(){
   const rows=[["반","자리번호","분단","줄","학생1","학번1","학생2","학번2","학생3","궁합점수"]];
   order.forEach((pi,idx)=>{
     const p=pairs[pi], m=p.members;
-    rows.push([S.cls.replace("-","학년 ")+"반", idx+1, (idx%S.cols)+1, Math.floor(idx/S.cols)+1,
+    rows.push([clsLabel(S.cls), idx+1, (idx%S.cols)+1, Math.floor(idx/S.cols)+1,
       m[0]?m[0].name:"", m[0]?m[0].sid:"", m[1]?m[1].name:"", m[1]?m[1].sid:"", m[2]?m[2].name:"", p.score]);
   });
-  download("자리배치표_"+S.cls+"_"+today()+".csv", csvRows(rows));
+  download("자리배치표_"+clsLabel(S.cls).replace(/ /g,"")+"_"+today()+".csv", csvRows(rows));
   toast("배치표 CSV 저장");
 }
 
@@ -1180,7 +1208,7 @@ function exportMatrix(){
   const list=classes()[S.cls]||[];
   const rows=[[""].concat(list.map(s=>s.name))];
   list.forEach(a=>rows.push([a.name].concat(list.map(b=>a.id===b.id?"":compat(a,b).total))));
-  download("나는어떤친구일까_궁합매트릭스_"+S.cls+".csv", csvRows(rows));
+  download("나는어떤친구일까_궁합매트릭스_"+clsLabel(S.cls).replace(/ /g,"")+".csv", csvRows(rows));
   toast("매트릭스 CSV 저장");
 }
 function today(){ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); }
@@ -1231,9 +1259,15 @@ document.addEventListener("click",e=>{
   /* --- 학생 --- */
   if(act==="start"){ S.draft=blankDraft(); S.view="info"; return render(); }
   if(act==="home"){ S.view="intro"; return render(); }
+  if(act==="dept"){
+    saveInfoFields();
+    if(S.draft.dept!==v){ S.draft.dept=v; S.draft.answers.subject=[]; }  /* 학과 바꾸면 과목 답 초기화 */
+    return render();
+  }
   if(act==="info-next"){
     saveInfoFields();
-    if(!S.draft.cls) return toast("반을 입력해 주세요");
+    if(!S.draft.dept) return toast("학과를 선택해 주세요");
+    if(!S.draft.cls) return toast("반을 선택해 주세요");
     if(!S.draft.name) return toast("이름을 입력해 주세요");
     S.step=0; S.view="q"; return render();
   }
@@ -1261,8 +1295,8 @@ document.addEventListener("click",e=>{
     S.step++; return render();
   }
   if(act==="next-student"){
-    const keep={grade:S.draft.grade, cls:S.draft.cls};
-    S.draft=blankDraft(); S.draft.grade=keep.grade; S.draft.cls=keep.cls;
+    const keep={grade:S.draft.grade, dept:S.draft.dept, cls:S.draft.cls};
+    S.draft=blankDraft(); S.draft.grade=keep.grade; S.draft.dept=keep.dept; S.draft.cls=keep.cls;
     S.view="info"; return render();
   }
   if(act==="copy-code"){ return copyText(b64enc(S.last)); }
@@ -1337,7 +1371,8 @@ document.addEventListener("click",e=>{
       try{
         const o=b64dec(l);
         if(!o||!o.answers||!o.name){ fail++; return; }
-        if(S.students.some(s=>s.name===o.name && s.grade===o.grade && s.cls===o.cls)){ dup++; return; }
+        if(!o.dept) o.dept="eng";   /* 학과 항목 추가 이전에 제출된 응답은 기관과로 처리 */
+        if(S.students.some(s=>s.name===o.name && s.grade===o.grade && deptOf(s)===o.dept && s.cls===o.cls)){ dup++; return; }
         o.id="S"+(S.seq++);
         S.students.push(o); ok++;
       }catch(err){ fail++; }
