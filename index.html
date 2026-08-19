@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>나는 어떤 친구일까?</title>
+<style>
+:root{
+  --navy:#0e2a45;
+  --navy2:#14395c;
+  --sea:#1f8fc4;
+  --sea-l:#e6f3fa;
+  --sea-d:#0d6f9e;
+  --bg:#f4f7fa;
+  --card:#ffffff;
+  --line:#dde5ed;
+  --txt:#16283a;
+  --muted:#6b7f92;
+  --good:#1a9e6a;
+  --warn:#e0803a;
+  --bad:#d0546a;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg);color:var(--txt);
+  font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;
+}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.3px}
+.topbar .brand .anchor{font-size:18px}
+.tabs{display:flex;gap:6px}
+.tabs button{
+  padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  background:rgba(255,255,255,.12);color:#cfe2f0;
+}
+.tabs button.on{background:var(--sea);color:#fff}
+
+.wrap{max-width:600px;margin:0 auto;padding:16px 14px 60px}
+.wrap.wide{max-width:1180px}
+
+/* ---------- generic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+h2{font-size:20px;margin:0 0 6px;letter-spacing:-.5px}
+h3{font-size:15px;margin:0 0 10px;letter-spacing:-.3px}
+.muted{color:var(--muted);font-size:13px}
+.center{text-align:center}
+.btn{
+  display:block;width:100%;padding:15px;border-radius:12px;
+  background:var(--sea);color:#fff;font-weight:700;font-size:16px;text-align:center;
+}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);font-weight:600}
+.btn.dark{background:var(--navy)}
+.btn.sm{padding:9px 14px;width:auto;display:inline-block;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+/* ---------- intro ---------- */
+.hero{
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,var(--sea-d) 100%);
+  color:#fff;border-radius:18px;padding:28px 20px;text-align:center;margin-bottom:16px;
+}
+.hero .big{font-size:44px;line-height:1}
+.hero h1{font-size:23px;margin:12px 0 6px;letter-spacing:-.6px}
+.hero p{margin:0;color:#bcd6e8;font-size:14px}
+.infolist{list-style:none;padding:0;margin:0}
+.infolist li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.infolist li:last-child{border:none}
+.infolist .ic{width:22px;text-align:center}
+
+/* ---------- form fields ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sea)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;
+  font-weight:600;font-size:15px;
+}
+.chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
+
+/* ---------- survey ---------- */
+.progwrap{margin-bottom:14px}
+.progbar{height:7px;background:#e2eaf1;border-radius:99px;overflow:hidden}
+.progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--sea-d));border-radius:99px;transition:width .3s}
+.progmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.cat{display:inline-block;background:var(--sea-l);color:var(--sea-d);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.qtitle{font-size:21px;font-weight:800;letter-spacing:-.6px;margin:0 0 4px;line-height:1.35}
+.qsub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.opts{display:grid;gap:9px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{
+  display:flex;align-items:center;gap:11px;
+  padding:14px 14px;border:1.8px solid var(--line);border-radius:13px;background:#fff;
+  font-size:16px;font-weight:600;text-align:left;transition:.12s;
+}
+.opt .em{font-size:22px;line-height:1;flex:none}
+.opt.on{border-color:var(--sea);background:var(--sea-l);color:var(--sea-d)}
+.opt.on .em{transform:scale(1.1)}
+.opt .ck{margin-left:auto;font-size:14px;color:var(--sea);font-weight:800;visibility:hidden}
+.opt.on .ck{visibility:visible}
+
+/* two-choice big cards */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duel button{
+  padding:22px 12px;border:1.8px solid var(--line);border-radius:15px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;
+  font-weight:700;font-size:15px;line-height:1.35;letter-spacing:-.3px;min-height:150px;justify-content:center;
+}
+.duel button .em{font-size:34px}
+.duel button.on{border-color:var(--sea);background:var(--sea-l);color:var(--sea-d)}
+
+/* scale */
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.scale button{
+  padding:14px 2px;border:1.8px solid var(--line);border-radius:11px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--muted);
+}
+.scale button .dot{width:16px;height:16px;border-radius:99px;border:2px solid var(--line)}
+.scale button.on{border-color:var(--sea);background:var(--sea-l);color:var(--sea-d)}
+.scale button.on .dot{background:var(--sea);border-color:var(--sea)}
+.scaleends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:8px}
+
+.navrow{display:flex;gap:9px;margin-top:18px}
+.navrow .back{flex:none;width:56px;background:#fff;border:1.5px solid var(--line);border-radius:12px;color:var(--muted);font-size:20px}
+.navrow .next{flex:1}
+
+/* ---------- done ---------- */
+.badge{
+  background:linear-gradient(160deg,var(--navy),var(--sea-d));color:#fff;border-radius:18px;
+  padding:26px 18px;text-align:center;
+}
+.badge .em{font-size:52px;line-height:1}
+.badge .type{font-size:24px;font-weight:800;margin:12px 0 6px;letter-spacing:-.6px}
+.badge .desc{font-size:14px;color:#cfe4f2;margin:0}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.tagline span{background:rgba(255,255,255,.16);padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600}
+.codebox{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;word-break:break-all;
+  background:#f0f4f8;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:110px;overflow:auto;color:#3c5266;
+}
+
+/* ---------- teacher ---------- */
+.tgrid{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+@media(max-width:860px){.tgrid{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .n{font-size:24px;font-weight:800;color:var(--navy);letter-spacing:-1px}
+.stat .l{font-size:12px;color:var(--muted)}
+.slist{max-height:520px;overflow:auto;margin:-4px}
+.sitem{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;width:100%;text-align:left;
+  border:1.5px solid transparent;
+}
+.sitem:hover{background:#f5f9fc}
+.sitem.on{background:var(--sea-l);border-color:var(--sea)}
+.sitem .av{width:32px;height:32px;border-radius:99px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.sitem .nm{font-weight:700;font-size:14px;display:block}
+.sitem .sub{font-size:11.5px;color:var(--muted);display:block}
+.pair{
+  display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:#fff;flex-wrap:wrap;
+}
+.pair .no{width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.pair .names{font-weight:700;font-size:15px;flex:1;min-width:150px}
+.pair .names small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.score{font-weight:800;font-size:15px;padding:4px 10px;border-radius:8px}
+.s-hi{background:#e2f5ec;color:#0f7c50}
+.s-md{background:#fdf1e3;color:#a45c14}
+.s-lo{background:#fdeaee;color:#a33449}
+table.mx{border-collapse:collapse;font-size:11px}
+table.mx th,table.mx td{border:1px solid #e8eef4;padding:4px 5px;text-align:center;white-space:nowrap}
+table.mx th{background:#f6f9fb;position:sticky;top:0;font-weight:700;color:var(--navy)}
+table.mx th.rowh{position:sticky;left:0;z-index:2;text-align:left;min-width:74px}
+.scroller{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.topmatch{display:flex;align-items:center;gap:10px;padding:11px;border-bottom:1px solid var(--line)}
+.topmatch:last-child{border:none}
+.topmatch .rk{font-size:17px;width:26px;text-align:center;flex:none}
+.bar{height:6px;background:#e9eff4;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--good))}
+.pill{display:inline-block;background:#eef3f7;color:var(--muted);font-size:11px;padding:3px 8px;border-radius:99px;margin:2px 3px 0 0}
+.tabsm{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabsm button{padding:8px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--muted)}
+.tabsm button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.empty .em{font-size:40px;display:block;margin-bottom:10px}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:var(--navy);color:#fff;padding:11px 18px;border-radius:99px;font-size:13.5px;font-weight:600;
+  z-index:200;box-shadow:0 6px 20px rgba(14,42,69,.28);
+}
+.note{background:#fff8ec;border:1px solid #f0dcb8;color:#7a5a1d;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55}
+
+/* ---------- 자리 배치 ---------- */
+#seatsheet{background:#fff;border-radius:12px;padding:18px 14px}
+.board{
+  background:linear-gradient(180deg,#1d4e34,#143a26);color:#dff0e6;border-radius:6px;
+  text-align:center;font-weight:700;letter-spacing:6px;font-size:13px;padding:10px;margin:0 auto 6px;
+  max-width:78%;box-shadow:0 3px 0 #0e2a1c;
+}
+.boardnote{text-align:center;font-size:11px;color:var(--muted);margin-bottom:20px}
+.seatgrid{display:grid;gap:14px 16px}
+.desk{
+  border:1.5px solid #cfdae4;border-radius:10px;background:#fbfdff;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.desk.sel{border-color:var(--warn);box-shadow:0 0 0 3px #fbe4cc}
+.desk .dh{
+  display:flex;justify-content:space-between;align-items:center;
+  background:#eef4f9;padding:3px 8px;font-size:10.5px;color:var(--muted);font-weight:600;
+}
+.desk .dh b{color:var(--navy)}
+.seats{display:flex}
+.seat{
+  flex:1;padding:11px 6px;text-align:center;cursor:pointer;
+  border-right:1px dashed #dce5ed;min-width:0;
+}
+.seat:last-child{border-right:none}
+.seat:hover{background:#f2f8fc}
+.seat .nm{font-weight:800;font-size:15px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .no{font-size:10.5px;color:var(--muted);margin-top:2px}
+.seat.empty .nm{color:#c3ced8;font-weight:500}
+.seatctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.seatctl label{font-size:12.5px;color:var(--muted);font-weight:600}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.stepper button{padding:6px 12px;font-size:16px;font-weight:700;color:var(--navy)}
+.stepper span{padding:0 10px;font-weight:700;font-size:13px;min-width:58px;text-align:center}
+
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff}
+  .topbar,.tabsm,.stats,.tgrid>div:first-child,.seatctl,.note,.btn,.toast,.card>h3{display:none !important}
+  .tgrid{display:block !important}
+  .wrap,.wrap.wide{max-width:none;padding:0}
+  .card{border:none;padding:0;margin:0}
+  #seatsheet{padding:0}
+  .board{font-size:15px;padding:12px;max-width:60%}
+  .seatgrid{gap:10px 12px}
+  .desk{break-inside:avoid;border-color:#9fb3c4}
+  .desk .dh{background:#f2f6fa;font-size:10px}
+  .seat{padding:14px 4px}
+  .seat .nm{font-size:17px;white-space:normal}
+  .seat .no{font-size:10px}
+  .dscore{display:none !important}      /* 궁합 점수는 인쇄물에 나오지 않음 */
+  .printonly{display:block !important}
+}
+.printonly{display:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="anchor">⚓</span><span>나는 어떤 친구일까?</span></div>
+  <div class="tabs">
+    <button id="tab-s" class="on">학생 설문</button>
+    <button id="tab-t">교사용</button>
+  </div>
+</div>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   1. 설문 문항 정의
+   ========================================================= */
+const SUBJECTS = ["항해","기관","전기전자","체육","수학","영어","국어/사회","정보/컴퓨터","과학","실습/현장"];
+
+const QUESTIONS = [
+  /* ---- ① 취미 ---- */
+  { id:"hobby", cat:"① 취미", type:"multi", max:3,
+    title:"여가 시간에 주로 뭐 해?", sub:"최대 3개까지 고를 수 있어",
+    options:[
+      {v:"sport",  em:"⚽", t:"운동"},
+      {v:"game",   em:"🎮", t:"게임"},
+      {v:"video",  em:"📺", t:"영상 시청"},
+      {v:"music",  em:"🎵", t:"음악 감상"},
+      {v:"book",   em:"📚", t:"독서"},
+      {v:"sleep",  em:"😴", t:"잠자기"},
+      {v:"eat",    em:"🍜", t:"먹으러 다니기"},
+      {v:"sea",    em:"🎣", t:"낚시 / 바다 활동"},
+      {v:"make",   em:"🛠️", t:"만들기 / 기계 만지기"},
+      {v:"talk",   em:"💬", t:"친구들이랑 수다"},
+      {v:"work",   em:"💪", t:"헬스 / 자기관리"},
+      {v:"study",  em:"📝", t:"공부 / 자격증"}
+    ]},
+
+  /* ---- ② 기호 ---- */
+  { id:"food", cat:"② 기호", type:"multi", max:2,
+    title:"좋아하는 음식 스타일은?", sub:"최대 2개",
+    options:[
+      {v:"spicy", em:"🌶️", t:"매운 음식"},
+      {v:"meat",  em:"🥩", t:"고기"},
+      {v:"bunsik",em:"🍢", t:"분식"},
+      {v:"fast",  em:"🍔", t:"패스트푸드"},
+      {v:"home",  em:"🍚", t:"한식 / 집밥"},
+      {v:"noodle",em:"🍜", t:"면 종류"},
+      {v:"fish",  em:"🍣", t:"회 / 해산물"},
+      {v:"sweet", em:"🍰", t:"디저트 / 단 거"}
+    ]},
+
+  { id:"color", cat:"② 기호", type:"single",
+    title:"좋아하는 색깔은?", sub:"하나만 골라줘",
+    cols:2,
+    options:[
+      {v:"blue",  em:"🔵", t:"파랑"},
+      {v:"black", em:"⚫", t:"검정"},
+      {v:"white", em:"⚪", t:"흰색"},
+      {v:"red",   em:"🔴", t:"빨강"},
+      {v:"green", em:"🟢", t:"초록"},
+      {v:"yellow",em:"🟡", t:"노랑"},
+      {v:"purple",em:"🟣", t:"보라"},
+      {v:"gray",  em:"🩶", t:"회색"}
+    ]},
+
+  { id:"subject", cat:"② 기호", type:"multi", max:2,
+    title:"좋아하는 과목은?", sub:"최대 2개",
+    options:[
+      {v:"elec",  em:"⚡", t:"전기전자"},
+      {v:"pe",    em:"🏃", t:"체육"},
+      {v:"math",  em:"➗", t:"수학"},
+      {v:"eng2",  em:"🌏", t:"영어"},
+      {v:"kor",   em:"📖", t:"국어 / 사회"},
+      {v:"it",    em:"💻", t:"정보 / 컴퓨터"},
+      {v:"sci",   em:"🔬", t:"과학"},
+      {v:"prac",  em:"🚢", t:"실습 / 현장"}
+    ]},
+
+  /* ---- ③ 학교생활 ---- */
+  { id:"club", cat:"③ 학교생활", type:"single",
+    title:"동아리는 어느 쪽이 끌려?", sub:"소속 또는 관심 있는 분야",
+    options:[
+      {v:"sports", em:"🏀", t:"운동 / 체육"},
+      {v:"tech",   em:"🔬", t:"과학 · 기술"},
+      {v:"art",    em:"🎨", t:"문화 · 예술"},
+      {v:"volun",  em:"🤝", t:"봉사"},
+      {v:"esports",em:"🎮", t:"게임 / e스포츠"},
+      {v:"cert",   em:"🎓", t:"학습 / 자격증"}
+    ]},
+
+  { id:"weekend", cat:"③ 학교생활", type:"single",
+    title:"주말·휴일엔 보통 어떻게 지내?", sub:"",
+    options:[
+      {v:2, em:"🚪", t:"외출을 자주 하는 편"},
+      {v:1, em:"⚖️", t:"반반이야"},
+      {v:0, em:"🏠", t:"생활관에 남아있는 편"}
+    ]},
+
+  { id:"tidy", cat:"③ 생활관", type:"single",
+    title:"정리정돈은 어때?", sub:"솔직하게!",
+    options:[
+      {v:3, em:"✨", t:"각 잡고 깔끔하게 하는 편"},
+      {v:2, em:"🙂", t:"보통은 정리하는 편"},
+      {v:1, em:"😅", t:"자주 미루는 편"},
+      {v:0, em:"🌪️", t:"정리는 좀 약해…"}
+    ]},
+
+  { id:"mood", cat:"③ 생활관", type:"single",
+    title:"방 분위기는 어떤 게 좋아?", sub:"",
+    options:[
+      {v:0, em:"🤫", t:"조용하고 차분한 분위기"},
+      {v:1, em:"⚖️", t:"상관없어, 둘 다 괜찮아"},
+      {v:2, em:"🎉", t:"활기차고 시끌시끌한 분위기"}
+    ]},
+
+  { id:"sleeptime", cat:"③ 생활관", type:"single",
+    title:"보통 몇 시에 자?", sub:"평소 취침 시간대",
+    options:[
+      {v:0, em:"🌙", t:"10시 전에는 잠"},
+      {v:1, em:"🕚", t:"11시쯤"},
+      {v:2, em:"🕛", t:"12시쯤"},
+      {v:3, em:"🦉", t:"1시 넘어서 잠"}
+    ]},
+
+  { id:"noise", cat:"③ 생활관", type:"single",
+    title:"잘 때 소리에 예민한 편이야?", sub:"",
+    options:[
+      {v:0, em:"🔇", t:"작은 소리에도 잠이 깸"},
+      {v:1, em:"🔉", t:"보통이야"},
+      {v:2, em:"🔊", t:"시끄러워도 잘 잠"}
+    ]},
+
+  { id:"value", cat:"③ 생활관", type:"multi", max:2,
+    title:"같이 지낼 때 제일 중요한 건?", sub:"최대 2개",
+    options:[
+      {v:"quiet", em:"🤫", t:"조용함"},
+      {v:"clean", em:"🧼", t:"청결"},
+      {v:"care",  em:"💗", t:"배려"},
+      {v:"humor", em:"😂", t:"유머 / 재미"},
+      {v:"privacy",em:"🤐", t:"사생활 존중"},
+      {v:"loyal", em:"🤜", t:"의리"},
+      {v:"rule",  em:"📏", t:"규칙 잘 지키기"}
+    ]},
+
+  { id:"share", cat:"③ 생활관", type:"single",
+    title:"내 물건 같이 쓰는 건 어때?", sub:"",
+    options:[
+      {v:2, em:"🙌", t:"편하게 같이 쓰는 게 좋아"},
+      {v:1, em:"🙂", t:"물어보고 쓰면 괜찮아"},
+      {v:0, em:"✋", t:"내 건 내가 쓰는 게 편해"}
+    ]},
+
+  /* ---- ④ 성격 ---- */
+  { id:"ei", cat:"④ 성격", type:"duel",
+    title:"둘 중 나에게 더 가까운 건?", sub:"",
+    options:[
+      {v:1, em:"🔥", t:"친구들과 어울리는 게 좋다"},
+      {v:0, em:"🌿", t:"혼자 있는 시간이 좋다"}
+    ]},
+
+  { id:"pj", cat:"④ 성격", type:"duel",
+    title:"둘 중 나에게 더 가까운 건?", sub:"",
+    options:[
+      {v:1, em:"📅", t:"계획을 세우고 움직인다"},
+      {v:0, em:"🎲", t:"그때그때 즉흥적으로 한다"}
+    ]},
+
+  { id:"conflict", cat:"④ 성격", type:"duel",
+    title:"의견이 부딪히면 나는?", sub:"",
+    options:[
+      {v:1, em:"🗣️", t:"먼저 나서서 얘기하고 푼다"},
+      {v:0, em:"🤐", t:"그냥 조용히 넘어가는 편"}
+    ]},
+
+  { id:"s_social", cat:"④ 성격", type:"scale",
+    title:"처음 보는 사람과도 금방 친해진다", sub:"얼마나 그런 편이야?"},
+
+  { id:"s_plan", cat:"④ 성격", type:"scale",
+    title:"할 일은 미리미리 해두는 편이다", sub:""},
+
+  { id:"s_care", cat:"④ 성격", type:"scale",
+    title:"다른 사람 기분을 잘 살피는 편이다", sub:""},
+
+  { id:"s_humor", cat:"④ 성격", type:"scale",
+    title:"장난치고 웃기는 걸 좋아한다", sub:""}
+];
+
+const SCALE_LABELS = ["전혀\n아니다","별로\n아니다","보통","조금\n그렇다","매우\n그렇다"];
+
+/* 옵션 라벨 조회용 맵 */
+const OPTMAP = {};
+QUESTIONS.forEach(q=>{ if(q.options){ OPTMAP[q.id]={}; q.options.forEach(o=>OPTMAP[q.id][o.v]={em:o.em,t:o.t}); } });
+function label(qid,v){ const m=OPTMAP[qid]&&OPTMAP[qid][v]; return m? m.em+" "+m.t : String(v); }
+
+/* =========================================================
+   2. 궁합 점수 계산
+   ========================================================= */
+function jac(a,b){
+  a=a||[]; b=b||[];
+  if(!a.length && !b.length) return 0;
+  const A=new Set(a), B=new Set(b);
+  let inter=0; A.forEach(x=>{ if(B.has(x)) inter++; });
+  const uni=new Set([...a,...b]).size;
+  return uni? inter/uni : 0;
+}
+function shared(a,b){ a=a||[];b=b||[]; const B=new Set(b); return a.filter(x=>B.has(x)); }
+function simN(a,b,range){ return 1 - Math.abs(a-b)/range; }
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* 외향성 지표 0~1 : 2지선다 + 5점척도 결합 */
+function extro(s){ return (s.answers.ei===1?1:0)*0.5 + ((s.answers.s_social||3)-1)/4*0.5; }
+function planScore(s){ return (s.answers.pj===1?1:0)*0.5 + ((s.answers.s_plan||3)-1)/4*0.5; }
+
+/*  총 100점
+    생활관 습관 45 / 취미·기호 30 / 중요가치 10 / 성격 15  */
+function compat(a,b){
+  const A=a.answers, B=b.answers;
+  const d={};
+
+  /* --- 생활관 (45) --- */
+  d.tidy   = simN(A.tidy, B.tidy, 3) * 13;
+  d.sleep  = simN(A.sleeptime, B.sleeptime, 3) * 12;
+  d.noise  = simN(A.noise, B.noise, 2) * 9;
+  d.mood   = simN(A.mood, B.mood, 2) * 7;
+  d.share  = simN(A.share, B.share, 2) * 4;
+  const dorm = d.tidy+d.sleep+d.noise+d.mood+d.share;
+
+  /* --- 취미·기호 (30) --- */
+  d.hobby  = jac(A.hobby,B.hobby) * 10;
+  d.food   = jac(A.food,B.food) * 6;
+  d.subj   = jac(A.subject,B.subject) * 6;
+  d.color  = (A.color===B.color?3:0);
+  d.club   = (A.club===B.club?3:0);
+  d.weekend= simN(A.weekend,B.weekend,2) * 2;
+  const taste = d.hobby+d.food+d.subj+d.color+d.club+d.weekend;
+
+  /* --- 중요 가치 (10) --- */
+  d.value = jac(A.value,B.value) * 10;
+
+  /* --- 성격 (15) --- */
+  const de = Math.abs(extro(a)-extro(b));
+  /* 적당히 다른 건 OK, 너무 극단적으로 다르면 감점 */
+  let ePt;
+  if(de<=0.35) ePt = 6;
+  else ePt = 6 * (1 - (de-0.35)/0.65);
+  if(de>0.8) ePt -= 2;                       // 극단 차이 감점
+  d.ei = ePt;
+  d.plan = (1-Math.abs(planScore(a)-planScore(b))) * 4;
+  d.conflict = (A.conflict===B.conflict) ? 3 : 1.5;
+  d.humor = (1 - Math.abs((A.s_humor||3)-(B.s_humor||3))/4) * 1;
+  d.care  = (1 - Math.abs((A.s_care||3)-(B.s_care||3))/4) * 1;
+  const person = d.ei+d.plan+d.conflict+d.humor+d.care;
+
+  const total = clamp(dorm+taste+d.value+person, 0, 100);
+  return {
+    total: Math.round(total*10)/10,
+    parts:{ dorm:Math.round(dorm*10)/10, taste:Math.round(taste*10)/10,
+            value:Math.round(d.value*10)/10, person:Math.round(person*10)/10 },
+    detail:d
+  };
+}
+
+/* 두 학생의 공통점 요약 태그 */
+function commonTags(a,b){
+  const A=a.answers,B=b.answers,out=[];
+  shared(A.hobby,B.hobby).forEach(v=>out.push(label("hobby",v)));
+  shared(A.food,B.food).forEach(v=>out.push(label("food",v)));
+  shared(A.subject,B.subject).forEach(v=>out.push(label("subject",v)));
+  shared(A.value,B.value).forEach(v=>out.push(label("value",v)));
+  if(A.club===B.club) out.push(label("club",A.club));
+  if(A.sleeptime===B.sleeptime) out.push("🛏️ 취침시간 같음");
+  if(A.tidy===B.tidy) out.push("🧹 정리 습관 비슷");
+  if(A.color===B.color) out.push(label("color",A.color));
+  return out.slice(0,7);
+}
+
+/* 반 학생들의 짝 자동 배정 (그리디) — 홀수면 마지막 1명은 3인조 */
+function makePairs(list){
+  const cand=[];
+  for(let i=0;i<list.length;i++)
+    for(let j=i+1;j<list.length;j++)
+      cand.push({a:list[i],b:list[j],s:compat(list[i],list[j]).total});
+  cand.sort((x,y)=>y.s-x.s);
+  const used=new Set(), pairs=[];
+  cand.forEach(c=>{
+    if(used.has(c.a.id)||used.has(c.b.id)) return;
+    used.add(c.a.id); used.add(c.b.id);
+    pairs.push({members:[c.a,c.b], score:c.s});
+  });
+  const left=list.filter(s=>!used.has(s.id));
+  if(left.length===1 && pairs.length){
+    const s=left[0];
+    let best=0,bv=-1;
+    pairs.forEach((p,i)=>{
+      const v=(compat(s,p.members[0]).total+compat(s,p.members[1]).total)/2;
+      if(v>bv){bv=v;best=i;}
+    });
+    pairs[best].members.push(s);
+    pairs[best].trio=true;
+    const m=pairs[best].members;
+    pairs[best].score=Math.round(((compat(m[0],m[1]).total+compat(m[0],m[2]).total+compat(m[1],m[2]).total)/3)*10)/10;
+  } else if(left.length===1){
+    pairs.push({members:left,score:0,alone:true});
+  }
+  pairs.sort((x,y)=>y.score-x.score);
+  return pairs;
+}
+
+/* =========================================================
+   3. 성향 한 줄 요약 (재미 요소)
+   ========================================================= */
+function persona(s){
+  const A=s.answers;
+  const e=extro(s);
+  const night = A.sleeptime>=2;
+  const tidy  = A.tidy>=2;
+  const humor = (A.s_humor||3)>=4;
+  const plan  = planScore(s)>=0.5;
+
+  const p1 = night ? "🦉 밤에 강한" : "🌅 일찍 자는";
+  const p2 = tidy ? "🧼 깔끔한" : "🎒 자유로운";
+  const p3 = e>=0.6 ? "🔥 인싸형" : (e<=0.35 ? "🌿 혼자가 편한" : "🙂 적당히 어울리는");
+
+  let name, desc;
+  if(e>=0.6 && humor) { name="분위기 메이커형"; desc="어디 가든 방 분위기를 살려주는 타입. 조용한 친구랑 붙여두면 밸런스가 딱 맞아."; }
+  else if(e>=0.6)     { name="든든한 활동가형"; desc="사람들과 어울리는 게 편하고 먼저 다가가는 편. 새 짝이랑도 금방 친해질 거야."; }
+  else if(e<=0.35 && tidy){ name="조용한 정리왕형"; desc="말수는 적어도 생활은 야무진 타입. 같이 지내기 진짜 편한 룸메이트."; }
+  else if(e<=0.35)    { name="마이페이스형"; desc="내 속도대로 가는 게 편한 타입. 서로 존중해주는 짝이랑 잘 맞아."; }
+  else if(plan)       { name="계획파 모범생형"; desc="할 일 미리 해두고 흐트러지지 않는 타입. 옆에 있으면 같이 정신 차려지는 스타일."; }
+  else                { name="편안한 균형형"; desc="튀지 않고 두루두루 잘 지내는 타입. 어떤 짝이랑 붙어도 무난하게 굴러가."; }
+
+  return { name, desc, tags:[p1,p2,p3], em: e>=0.6?"🔥":(e<=0.35?"🌿":"⚓") };
+}
+
+/* =========================================================
+   4. 상태
+   ========================================================= */
+const S = {
+  mode:"student",           // student | teacher
+  view:"intro",             // intro | info | q | done
+  step:0,
+  draft:null,
+  last:null,
+  students:[],              // 응답 데이터 (메모리에만 보관)
+  seq:1,
+  teacherOK:false,
+  pin:"1234",
+  pinInput:"",
+  cls:null,
+  sel:null,
+  tview:"pairs",            // pairs | matrix | data
+  swapFrom:null,
+  pairsCache:{},            // 반별 확정(수동조정 포함) 짝
+  seatCache:{},             // 반별 자리 순서 (책상 배열 순서)
+  seatSel:null,             // 자리 교체용 선택
+  cols:3,                   // 분단 수
+  importText:""
+};
+
+function blankDraft(){
+  const d={ grade:S.draft?S.draft.grade:"1", cls:S.draft?S.draft.cls:"", name:"", sid:"", answers:{} };
+  QUESTIONS.forEach(q=>{ if(q.type==="multi") d.answers[q.id]=[]; });
+  return d;
+}
+function classKey(s){ return s.grade+"-"+s.cls; }
+function classes(){
+  const m={}; S.students.forEach(s=>{ (m[classKey(s)]=m[classKey(s)]||[]).push(s); });
+  return m;
+}
+
+/* =========================================================
+   5. 유틸
+   ========================================================= */
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){
+  const el=document.createElement("div"); el.className="toast"; el.textContent=msg;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),1900);
+}
+function b64enc(obj){
+  const json=JSON.stringify(obj);
+  const bytes=new TextEncoder().encode(json);
+  let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return "HSPAIR1."+btoa(bin);
+}
+function b64dec(code){
+  const raw=code.trim().replace(/^HSPAIR1\./,"");
+  const bin=atob(raw);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function copyText(t){
+  const ta=document.createElement("textarea");
+  ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("복사됐어요!"); }
+  catch(e){ toast("복사 실패 — 직접 선택해 주세요"); }
+  ta.remove();
+}
+function download(name,text){
+  const blob=new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},400);
+}
+function scoreCls(v){ return v>=75?"s-hi":(v>=60?"s-md":"s-lo"); }
+</script>
+<script>
+/* =========================================================
+   6. 학생용 화면
+   ========================================================= */
+function viewIntro(){
+  return `
+  <div class="wrap">
+    <div class="hero">
+      <div class="big">⚓🤝</div>
+      <h1>나는 어떤 친구일까?</h1>
+      <p>부산해사고등학교 · 생활관 & 학급 짝 매칭</p>
+    </div>
+    <div class="card">
+      <ul class="infolist">
+        <li><span class="ic">⏱️</span><span><b>3~5분</b>이면 끝나. 문항은 총 ${QUESTIONS.length}개.</span></li>
+        <li><span class="ic">👆</span><span>버튼만 눌러서 고르면 돼. 정답은 없어.</span></li>
+        <li><span class="ic">🔒</span><span>결과는 담임 선생님만 참고용으로 봐.</span></li>
+        <li><span class="ic">✨</span><span>다 하면 <b>내 성향 한 줄 요약</b>이 나와.</span></li>
+      </ul>
+    </div>
+    <button class="btn" data-act="start">설문 시작하기</button>
+    <p class="muted center" style="margin-top:14px">지금까지 이 기기에서 ${S.students.length}명 응답</p>
+  </div>`;
+}
+
+function viewInfo(){
+  const d=S.draft;
+  return `
+  <div class="wrap">
+    <div class="card">
+      <h2>기본 정보</h2>
+      <p class="muted" style="margin-top:0">같은 반끼리 매칭하니까 학년·반은 꼭 정확하게!</p>
+      <div class="row">
+        <div class="field">
+          <label>학년</label>
+          <select id="f-grade">
+            ${[1,2,3].map(g=>`<option value="${g}" ${d.grade==g?"selected":""}>${g}학년</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>반</label>
+          <input id="f-cls" type="text" inputmode="numeric" placeholder="예: 3" value="${esc(d.cls)}">
+        </div>
+      </div>
+      <div class="field">
+        <label>이름</label>
+        <input id="f-name" type="text" placeholder="예: 김해양" value="${esc(d.name)}">
+      </div>
+      <div class="field">
+        <label>학번 <span class="muted">(선택)</span></label>
+        <input id="f-sid" type="text" inputmode="numeric" placeholder="예: 10315" value="${esc(d.sid)}">
+      </div>
+    </div>
+    <div class="navrow">
+      <button class="back" data-act="home">←</button>
+      <button class="btn next" data-act="info-next">다음</button>
+    </div>
+  </div>`;
+}
+
+function viewQ(){
+  const q=QUESTIONS[S.step];
+  const a=S.draft.answers[q.id];
+  const pct=Math.round((S.step)/QUESTIONS.length*100);
+
+  let body="";
+  if(q.type==="multi"){
+    body=`<div class="opts">${q.options.map(o=>`
+      <button class="opt ${a.includes(o.v)?"on":""}" data-act="multi" data-v="${esc(o.v)}">
+        <span class="em">${o.em}</span><span>${o.t}</span><span class="ck">✓</span>
+      </button>`).join("")}</div>`;
+  } else if(q.type==="single"){
+    body=`<div class="opts ${q.cols===2?"two":""}">${q.options.map(o=>`
+      <button class="opt ${a===o.v?"on":""}" data-act="single" data-v="${esc(o.v)}">
+        <span class="em">${o.em}</span><span>${o.t}</span><span class="ck">✓</span>
+      </button>`).join("")}</div>`;
+  } else if(q.type==="duel"){
+    body=`<div class="duel">${q.options.map(o=>`
+      <button class="${a===o.v?"on":""}" data-act="single" data-v="${esc(o.v)}">
+        <span class="em">${o.em}</span><span>${o.t}</span>
+      </button>`).join("")}</div>`;
+  } else if(q.type==="scale"){
+    body=`<div class="scale">${[1,2,3,4,5].map(n=>`
+      <button class="${a===n?"on":""}" data-act="single" data-v="${n}">
+        <span class="dot"></span><span>${SCALE_LABELS[n-1].replace("\\n","<br>")}</span>
+      </button>`).join("")}</div>
+      <div class="scaleends"><span>← 전혀 아니다</span><span>매우 그렇다 →</span></div>`;
+  }
+
+  const answered = q.type==="multi" ? a.length>0 : (a!==undefined && a!==null);
+  const isLast = S.step===QUESTIONS.length-1;
+
+  return `
+  <div class="wrap">
+    <div class="progwrap">
+      <div class="progbar"><i style="width:${pct}%"></i></div>
+      <div class="progmeta"><span>${S.draft.name} · ${S.draft.grade}학년 ${S.draft.cls}반</span><span>${S.step+1} / ${QUESTIONS.length}</span></div>
+    </div>
+    <div class="card">
+      <span class="cat">${q.cat}</span>
+      <p class="qtitle">${q.title}</p>
+      ${q.sub?`<p class="qsub">${q.sub}</p>`:""}
+      ${body}
+    </div>
+    <div class="navrow">
+      <button class="back" data-act="prev">←</button>
+      <button class="btn next" data-act="next" ${answered?"":"disabled"}>${isLast?"제출하기":"다음"}</button>
+    </div>
+  </div>`;
+}
+
+function viewDone(){
+  const s=S.last, p=persona(s);
+  const code=b64enc(s);
+  return `
+  <div class="wrap">
+    <div class="badge">
+      <div class="em">${p.em}</div>
+      <div class="type">${p.name}</div>
+      <p class="desc">${p.desc}</p>
+      <div class="tagline">${p.tags.map(t=>`<span>${t}</span>`).join("")}</div>
+    </div>
+    <div class="card center" style="margin-top:14px">
+      <h3 style="margin-bottom:4px">제출 완료! 🎉</h3>
+      <p class="muted" style="margin:0">${esc(s.name)} (${s.grade}학년 ${esc(s.cls)}반) 응답이 저장됐어.</p>
+    </div>
+
+    <div class="card">
+      <h3>📨 선생님께 응답 전달하기</h3>
+      <p class="muted" style="margin-top:-4px">각자 폰으로 했다면 아래 코드를 복사해서 선생님께 보내줘.</p>
+      <div class="codebox">${esc(code)}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm dark" style="width:100%" data-act="copy-code">코드 복사</button>
+      </div>
+    </div>
+
+    <button class="btn ghost" data-act="next-student">다음 학생 설문하기</button>
+    <p class="muted center" style="margin-top:12px">이 기기 응답 ${S.students.length}명</p>
+  </div>`;
+}
+
+/* =========================================================
+   7. 교사용 화면
+   ========================================================= */
+function viewTeacherLock(){
+  return `
+  <div class="wrap">
+    <div class="card center" style="margin-top:40px">
+      <div style="font-size:44px">🔒</div>
+      <h2 style="margin-top:8px">교사용 화면</h2>
+      <p class="muted">비밀번호를 입력하세요 (기본 1234)</p>
+      <div class="field" style="margin-top:14px">
+        <input id="pin" type="password" inputmode="numeric" placeholder="● ● ● ●" style="text-align:center;letter-spacing:8px;font-size:22px">
+      </div>
+      <button class="btn" data-act="pin-ok">확인</button>
+    </div>
+  </div>`;
+}
+
+function viewTeacher(){
+  const cmap=classes();
+  const keys=Object.keys(cmap).sort();
+  if(!S.cls || !cmap[S.cls]) S.cls = keys[0]||null;
+
+  const head=`
+    <div class="stats">
+      <div class="stat"><div class="n">${S.students.length}</div><div class="l">총 응답 학생</div></div>
+      <div class="stat"><div class="n">${keys.length}</div><div class="l">반 수</div></div>
+      <div class="stat"><div class="n">${S.cls?cmap[S.cls].length:0}</div><div class="l">선택한 반 인원</div></div>
+    </div>`;
+
+  if(!S.students.length){
+    return `<div class="wrap wide">${head}
+      <div class="card"><div class="empty"><span class="em">📭</span>
+        아직 응답이 없습니다.<br>학생들이 설문을 제출하거나, 아래에서 응답 코드를 불러오세요.</div></div>
+      ${importCard()}
+    </div>`;
+  }
+
+  const list=cmap[S.cls]||[];
+  const pairs=getPairs(S.cls, list);
+
+  const clsSel=`
+    <div class="card" style="padding:12px">
+      <div class="field" style="margin:0">
+        <label>반 선택</label>
+        <select id="clssel">${keys.map(k=>`<option value="${k}" ${k===S.cls?"selected":""}>${k.replace("-","학년 ")}반 (${cmap[k].length}명)</option>`).join("")}</select>
+      </div>
+    </div>`;
+
+  const sideList=`
+    <div class="card">
+      <h3>👥 학생 목록 <span class="muted" style="font-weight:400">클릭하면 궁합 상위 5명</span></h3>
+      <div class="slist">
+        ${list.map(s=>`
+          <button class="sitem ${S.sel===s.id?"on":""}" data-act="sel" data-id="${s.id}">
+            <span class="av">${esc(s.name.slice(0,2))}</span>
+            <span><span class="nm">${esc(s.name)}</span><span class="sub">${esc(s.sid||"")} · ${persona(s).name}</span></span>
+          </button>`).join("")}
+      </div>
+      <button class="btn sm ghost" style="width:100%;margin-top:10px" data-act="export-raw">📄 응답 원본 CSV</button>
+    </div>`;
+
+  let main="";
+  if(S.tview==="pairs") main=panePairs(pairs,list);
+  else if(S.tview==="seats") main=paneSeats(pairs,list);
+  else if(S.tview==="matrix") main=paneMatrix(list);
+  else main=paneData(list);
+
+  const detail = (S.sel && S.tview!=="seats") ? paneStudent(list) : "";
+
+  return `<div class="wrap wide">
+    ${head}
+    <div class="tgrid">
+      <div>${clsSel}${sideList}</div>
+      <div>
+        <div class="tabsm">
+          <button data-act="tv" data-v="pairs" class="${S.tview==="pairs"?"on":""}">💞 추천 짝</button>
+          <button data-act="tv" data-v="seats" class="${S.tview==="seats"?"on":""}">🪑 자리 배치</button>
+          <button data-act="tv" data-v="matrix" class="${S.tview==="matrix"?"on":""}">🔢 궁합 매트릭스</button>
+          <button data-act="tv" data-v="data" class="${S.tview==="data"?"on":""}">🗂️ 데이터 관리</button>
+        </div>
+        ${detail}
+        ${main}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* 반별 짝 (수동 조정 반영) */
+function getPairs(key,list){
+  const ids=list.map(s=>s.id).sort().join(",");
+  const c=S.pairsCache[key];
+  if(c && c.ids===ids) return c.pairs.map(p=>({
+    members:p.ids.map(id=>list.find(s=>s.id===id)).filter(Boolean),
+    trio:p.ids.length>2
+  })).map(p=>{
+    const m=p.members;
+    let sc=0;
+    if(m.length===2) sc=compat(m[0],m[1]).total;
+    else if(m.length===3) sc=Math.round(((compat(m[0],m[1]).total+compat(m[0],m[2]).total+compat(m[1],m[2]).total)/3)*10)/10;
+    return {members:m,score:sc,trio:m.length>2};
+  });
+  const pairs=makePairs(list);
+  S.pairsCache[key]={ids, pairs:pairs.map(p=>({ids:p.members.map(m=>m.id)}))};
+  return pairs;
+}
+function savePairs(key,pairs){
+  S.pairsCache[key].pairs = pairs.map(p=>({ids:p.members.map(m=>m.id)}));
+}
+
+function panePairs(pairs,list){
+  if(list.length<2) return `<div class="card"><div class="empty"><span class="em">🙋</span>이 반은 아직 ${list.length}명이라 짝을 만들 수 없어요.</div></div>`;
+  const swapMsg = S.swapFrom
+    ? `<div class="note">🔁 <b>${esc((list.find(s=>s.id===S.swapFrom)||{}).name)}</b> 선택됨 — 바꾸고 싶은 다른 학생 이름을 누르면 자리가 교체됩니다. <button class="btn sm ghost" data-act="swap-cancel" style="margin-left:6px">취소</button></div>`
+    : `<div class="note">💡 추천 결과는 <b>참고용</b>입니다. 학생 이름을 두 번(A → B) 눌러 자리를 서로 바꿀 수 있어요.</div>`;
+  return `
+  <div class="card">
+    <h3>💞 추천 짝 목록 — ${S.cls.replace("-","학년 ")}반</h3>
+    ${swapMsg}
+    <div style="margin-top:12px">
+      ${pairs.map((p,i)=>{
+        const tags=p.members.length>=2?commonTags(p.members[0],p.members[1]):[];
+        return `<div class="pair">
+          <span class="no">${i+1}</span>
+          <span class="names">
+            ${p.members.map(m=>`<button data-act="swap" data-id="${m.id}" style="font-weight:800;font-size:15px;padding:2px 6px;border-radius:6px;${S.swapFrom===m.id?"background:#ffe9a8;":""}">${esc(m.name)}</button>`).join('<span style="color:#9bb0c2">＋</span>')}
+            ${p.trio?'<small>3인 1조 (홀수 인원)</small>':''}
+            <small>${tags.map(t=>`<span class="pill">${t}</span>`).join("")}</small>
+          </span>
+          <span class="score ${scoreCls(p.score)}">${p.score}점</span>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm ghost" data-act="repair">🔄 자동 배정 다시하기</button>
+      <button class="btn sm dark" data-act="export-pairs">📥 짝 결과 CSV</button>
+    </div>
+  </div>`;
+}
+
+function paneStudent(list){
+  const me=list.find(s=>s.id===S.sel);
+  if(!me) return "";
+  const others=list.filter(s=>s.id!==me.id)
+    .map(s=>({s,c:compat(me,s)}))
+    .sort((a,b)=>b.c.total-a.c.total).slice(0,5);
+  const p=persona(me);
+  return `
+  <div class="card">
+    <h3>🔍 ${esc(me.name)} 님과 잘 맞는 학생 TOP ${others.length}</h3>
+    <p class="muted" style="margin-top:-4px">${p.em} ${p.name} · ${me.grade}학년 ${esc(me.cls)}반 ${esc(me.sid||"")}</p>
+    ${others.length? others.map((o,i)=>`
+      <div class="topmatch">
+        <span class="rk">${["🥇","🥈","🥉","4️⃣","5️⃣"][i]}</span>
+        <span style="flex:1">
+          <b>${esc(o.s.name)}</b>
+          <span class="muted"> · 생활관 ${o.c.parts.dorm}/45 · 취미 ${o.c.parts.taste}/30 · 가치 ${o.c.parts.value}/10 · 성격 ${o.c.parts.person}/15</span>
+          <span class="bar"><i style="width:${o.c.total}%"></i></span>
+          <span>${commonTags(me,o.s).map(t=>`<span class="pill">${t}</span>`).join("")}</span>
+        </span>
+        <span class="score ${scoreCls(o.c.total)}">${o.c.total}</span>
+      </div>`).join("") : `<div class="empty">같은 반에 다른 학생이 없습니다.</div>`}
+    <button class="btn sm ghost" style="margin-top:10px" data-act="unsel">닫기</button>
+  </div>`;
+}
+
+function paneMatrix(list){
+  if(list.length<2) return `<div class="card"><div class="empty">학생이 2명 이상이어야 매트릭스가 나옵니다.</div></div>`;
+  const cell=(v)=>{
+    const t=(v-45)/55; const a=clamp(t,0,1);
+    const bg=`rgba(31,143,196,${(0.08+a*0.72).toFixed(2)})`;
+    return `<td style="background:${bg};color:${a>0.55?"#fff":"#23394d"};font-weight:${a>0.7?700:500}">${v}</td>`;
+  };
+  return `
+  <div class="card">
+    <h3>🔢 궁합 점수 매트릭스 <span class="muted" style="font-weight:400">진할수록 잘 맞음</span></h3>
+    <div class="scroller">
+      <table class="mx">
+        <thead><tr><th class="rowh">　</th>${list.map(s=>`<th>${esc(s.name)}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${list.map(a=>`<tr><th class="rowh">${esc(a.name)}</th>${
+            list.map(b=> a.id===b.id ? `<td style="background:#eef2f6;color:#b6c3cf">–</td>` : cell(compat(a,b).total)).join("")
+          }</tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <button class="btn sm ghost" style="margin-top:10px" data-act="export-matrix">📥 매트릭스 CSV</button>
+  </div>`;
+}
+
+/* ---------- 자리 배치 ---------- */
+function seatOrder(key, n){
+  const c = S.seatCache[key];
+  if(c && c.length===n) return c;
+  const arr=[...Array(n).keys()];
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  S.seatCache[key]=arr;
+  return arr;
+}
+
+function paneSeats(pairs,list){
+  if(list.length<2)
+    return `<div class="card"><div class="empty"><span class="em">🪑</span>학생이 2명 이상이어야 자리를 배치할 수 있어요.</div></div>`;
+
+  const order=seatOrder(S.cls, pairs.length);
+  const cols=S.cols;
+  const rows=Math.ceil(pairs.length/cols);
+
+  const deskHTML=(pi,seatNo)=>{
+    const p=pairs[pi];
+    if(!p) return `<div class="desk" style="visibility:hidden"></div>`;
+    const m=p.members;
+    return `<div class="desk ${S.seatSel===pi?"sel":""}" data-act="desk" data-i="${pi}">
+      <div class="dh"><span>${seatNo}번 자리</span><span>${p.trio?'<b>3인 책상</b> ':''}<span class="dscore"><b>${p.score}</b>점</span></span></div>
+      <div class="seats">
+        ${m.map(s=>`<div class="seat" title="${esc(s.name)}">
+            <div class="nm">${esc(s.name)}</div>
+            <div class="no">${esc(s.sid||"")}</div>
+          </div>`).join("")}
+        ${m.length===1?`<div class="seat empty"><div class="nm">빈자리</div><div class="no">&nbsp;</div></div>`:""}
+      </div>
+    </div>`;
+  };
+
+  let grid="";
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const idx=r*cols+c;
+      grid += idx<order.length ? deskHTML(order[idx], idx+1) : `<div class="desk" style="visibility:hidden"></div>`;
+    }
+  }
+
+  const selMsg = S.seatSel!==null
+    ? `<div class="note">🔁 자리 하나를 골랐습니다 — 바꾸고 싶은 <b>다른 책상</b>을 누르면 두 책상이 통째로 자리를 바꿉니다. <button class="btn sm ghost" data-act="seat-cancel" style="margin-left:6px">취소</button></div>`
+    : `<div class="note">💡 책상을 두 번(A → B) 누르면 두 짝의 <b>자리가 서로 바뀝니다.</b> 짝 구성 자체를 바꾸려면 「💞 추천 짝」 탭에서 학생 이름을 누르세요.</div>`;
+
+  return `
+  <div class="card">
+    <h3>🪑 자리 배치표 — ${S.cls.replace("-","학년 ")}반 <span class="muted" style="font-weight:400">${list.length}명 · ${pairs.length}개 책상</span></h3>
+    <div class="seatctl">
+      <label>분단 수</label>
+      <div class="stepper">
+        <button data-act="cols" data-v="-1">−</button><span>${cols}분단</span><button data-act="cols" data-v="1">+</button>
+      </div>
+      <button class="btn sm ghost" data-act="seat-shuffle">🎲 자리 다시 섞기</button>
+      <button class="btn sm dark" data-act="seat-print">🖨️ 인쇄 / PDF 저장</button>
+      <button class="btn sm ghost" data-act="export-seats">📥 배치표 CSV</button>
+      <span class="muted" style="font-size:11.5px">궁합 점수는 인쇄물에는 나오지 않아요</span>
+    </div>
+    ${selMsg}
+    <div id="seatsheet">
+      <div class="printonly" style="text-align:center;font-size:17px;font-weight:800;margin-bottom:10px">
+        ${S.cls.replace("-","학년 ")}반 자리 배치표
+      </div>
+      <div class="board">칠 판</div>
+      <div class="boardnote">▲ 교실 앞쪽</div>
+      <div class="seatgrid" style="grid-template-columns:repeat(${cols},1fr)">${grid}</div>
+    </div>
+  </div>`;
+}
+
+function importCard(){
+  return `
+  <div class="card">
+    <h3>📥 학생 응답 코드 불러오기</h3>
+    <p class="muted" style="margin-top:-4px">학생들이 각자 기기에서 제출하고 복사한 코드를 붙여넣으세요. <b>구글폼 응답 시트에서 이름·시간 열까지 통째로 복사해 붙여넣어도</b> 코드만 알아서 골라냅니다. (같은 반 동명이인은 중복 처리되니 확인해 주세요)</p>
+    <div class="field">
+      <textarea id="imp" rows="5" placeholder="HSPAIR1.xxxxx&#10;HSPAIR1.yyyyy&#10;&#10;또는 구글폼 시트 내용을 그대로 붙여넣기">${esc(S.importText)}</textarea>
+    </div>
+    <div class="row">
+      <button class="btn sm dark" data-act="import">불러오기</button>
+      <button class="btn sm ghost" data-act="export-json">전체 응답 코드 복사</button>
+    </div>
+  </div>`;
+}
+
+function paneData(list){
+  return `
+  ${importCard()}
+  <div class="card">
+    <h3>🗂️ 응답 데이터 (JSON)</h3>
+    <p class="muted" style="margin-top:-4px">브라우저 메모리에만 있습니다. 새로고침하면 사라지니 CSV로 꼭 내보내세요.</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn sm ghost" data-act="export-raw">📄 응답 원본 CSV</button>
+      <button class="btn sm ghost" data-act="export-pairs">💞 짝 결과 CSV</button>
+    </div>
+    <div class="codebox" style="max-height:220px">${esc(JSON.stringify(S.students,null,1))}</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm ghost" data-act="del-one" ${S.sel?"":"disabled"}>선택 학생 삭제</button>
+      <button class="btn sm ghost" style="color:#c0455c" data-act="reset">전체 초기화</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>⚙️ 설정</h3>
+    <div class="field" style="margin:0">
+      <label>교사용 비밀번호</label>
+      <div class="row">
+        <input id="newpin" type="text" inputmode="numeric" placeholder="${esc(S.pin)}">
+        <button class="btn sm dark" style="flex:none" data-act="setpin">변경</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📐 궁합 점수 배점</h3>
+    <ul class="infolist">
+      <li><span class="ic">🛏️</span><span><b>생활관 습관 45점</b> — 정리정돈 13 · 취침시간 12 · 소음 민감도 9 · 방 분위기 7 · 물건 공유 4</span></li>
+      <li><span class="ic">🎮</span><span><b>취미·기호 30점</b> — 여가 10 · 음식 6 · 과목 6 · 색 3 · 동아리 3 · 주말성향 2</span></li>
+      <li><span class="ic">💗</span><span><b>중요 가치 10점</b> — 같이 지낼 때 중시하는 항목 일치도</span></li>
+      <li><span class="ic">🧠</span><span><b>성격 15점</b> — 내향/외향 6(차이가 적당하면 만점, 극단적으로 다르면 감점) · 계획성 4 · 갈등대처 3 · 유머/배려 2</span></li>
+    </ul>
+  </div>`;
+}
+</script>
+<script>
+/* =========================================================
+   8. CSV
+   ========================================================= */
+function csvCell(v){ const s=String(v==null?"":v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function csvRows(rows){ return rows.map(r=>r.map(csvCell).join(",")).join("\n"); }
+
+function exportRaw(){
+  const head=["학년","반","이름","학번","성향요약"].concat(QUESTIONS.map(q=>q.title));
+  const rows=[head];
+  S.students.forEach(s=>{
+    const r=[s.grade,s.cls,s.name,s.sid,persona(s).name];
+    QUESTIONS.forEach(q=>{
+      const a=s.answers[q.id];
+      if(q.type==="multi") r.push((a||[]).map(v=>OPTMAP[q.id][v].t).join(" / "));
+      else if(q.type==="scale") r.push(a+"점(5점만점)");
+      else r.push(OPTMAP[q.id]&&OPTMAP[q.id][a]?OPTMAP[q.id][a].t:a);
+    });
+    rows.push(r);
+  });
+  download("나는어떤친구일까_설문응답_"+today()+".csv", csvRows(rows));
+  toast("응답 원본 CSV 저장");
+}
+function exportPairs(){
+  const rows=[["반","조번호","학생1","학생2","학생3","궁합점수","생활관","취미기호","가치","성격","공통점"]];
+  const cmap=classes();
+  Object.keys(cmap).sort().forEach(k=>{
+    const list=cmap[k], pairs=getPairs(k,list);
+    pairs.forEach((p,i)=>{
+      const m=p.members;
+      const c=m.length>=2?compat(m[0],m[1]):null;
+      rows.push([k.replace("-","학년 ")+"반", i+1, m[0]?m[0].name:"", m[1]?m[1].name:"", m[2]?m[2].name:"",
+        p.score, c?c.parts.dorm:"", c?c.parts.taste:"", c?c.parts.value:"", c?c.parts.person:"",
+        m.length>=2?commonTags(m[0],m[1]).join(" "):""]);
+    });
+  });
+  download("나는어떤친구일까_추천짝_"+today()+".csv", csvRows(rows));
+  toast("짝 결과 CSV 저장");
+}
+function exportSeats(){
+  const list=classes()[S.cls]||[];
+  const pairs=getPairs(S.cls,list);
+  const order=seatOrder(S.cls,pairs.length);
+  const rows=[["반","자리번호","분단","줄","학생1","학번1","학생2","학번2","학생3","궁합점수"]];
+  order.forEach((pi,idx)=>{
+    const p=pairs[pi], m=p.members;
+    rows.push([S.cls.replace("-","학년 ")+"반", idx+1, (idx%S.cols)+1, Math.floor(idx/S.cols)+1,
+      m[0]?m[0].name:"", m[0]?m[0].sid:"", m[1]?m[1].name:"", m[1]?m[1].sid:"", m[2]?m[2].name:"", p.score]);
+  });
+  download("자리배치표_"+S.cls+"_"+today()+".csv", csvRows(rows));
+  toast("배치표 CSV 저장");
+}
+
+function exportMatrix(){
+  const list=classes()[S.cls]||[];
+  const rows=[[""].concat(list.map(s=>s.name))];
+  list.forEach(a=>rows.push([a.name].concat(list.map(b=>a.id===b.id?"":compat(a,b).total))));
+  download("나는어떤친구일까_궁합매트릭스_"+S.cls+".csv", csvRows(rows));
+  toast("매트릭스 CSV 저장");
+}
+function today(){ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); }
+
+/* =========================================================
+   9. 렌더 & 이벤트
+   ========================================================= */
+function render(){
+  const app=document.getElementById("app");
+  document.getElementById("tab-s").className = S.mode==="student"?"on":"";
+  document.getElementById("tab-t").className = S.mode==="teacher"?"on":"";
+  if(S.mode==="teacher"){
+    app.innerHTML = S.teacherOK ? viewTeacher() : viewTeacherLock();
+  } else {
+    app.innerHTML = S.view==="intro"?viewIntro()
+      : S.view==="info"?viewInfo()
+      : S.view==="q"?viewQ()
+      : viewDone();
+  }
+  window.scrollTo(0,0);
+}
+
+function saveInfoFields(){
+  const g=document.getElementById("f-grade"), c=document.getElementById("f-cls"),
+        n=document.getElementById("f-name"), s=document.getElementById("f-sid");
+  if(!g) return;
+  S.draft.grade=g.value; S.draft.cls=c.value.trim();
+  S.draft.name=n.value.trim(); S.draft.sid=s.value.trim();
+}
+
+function submit(){
+  const s=Object.assign({},S.draft,{id:"S"+(S.seq++), ts:new Date().toISOString()});
+  S.students.push(s);
+  S.last=s;
+  S.pairsCache={}; S.seatCache={};  // 인원 바뀌면 재계산
+  S.view="done";
+  render();
+}
+
+document.getElementById("tab-s").onclick=()=>{ S.mode="student"; render(); };
+document.getElementById("tab-t").onclick=()=>{ S.mode="teacher"; render(); };
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");
+  if(!b) return;
+  const act=b.dataset.act, v=b.dataset.v, id=b.dataset.id;
+
+  /* --- 학생 --- */
+  if(act==="start"){ S.draft=blankDraft(); S.view="info"; return render(); }
+  if(act==="home"){ S.view="intro"; return render(); }
+  if(act==="info-next"){
+    saveInfoFields();
+    if(!S.draft.cls) return toast("반을 입력해 주세요");
+    if(!S.draft.name) return toast("이름을 입력해 주세요");
+    S.step=0; S.view="q"; return render();
+  }
+  if(act==="multi"){
+    const q=QUESTIONS[S.step], arr=S.draft.answers[q.id];
+    const i=arr.indexOf(v);
+    if(i>=0) arr.splice(i,1);
+    else { if(arr.length>=q.max) return toast(`최대 ${q.max}개까지 고를 수 있어`); arr.push(v); }
+    return render();
+  }
+  if(act==="single"){
+    const q=QUESTIONS[S.step];
+    const raw=v, num=Number(v);
+    S.draft.answers[q.id] = (q.type==="scale"||!isNaN(num)&&raw!==""&&/^-?\d+$/.test(raw)) ? num : raw;
+    render();
+    setTimeout(()=>{ if(S.view==="q"&&S.mode==="student"){ if(S.step<QUESTIONS.length-1){S.step++;render();} } },230);
+    return;
+  }
+  if(act==="prev"){
+    if(S.step===0){ S.view="info"; } else S.step--;
+    return render();
+  }
+  if(act==="next"){
+    if(S.step===QUESTIONS.length-1) return submit();
+    S.step++; return render();
+  }
+  if(act==="next-student"){
+    const keep={grade:S.draft.grade, cls:S.draft.cls};
+    S.draft=blankDraft(); S.draft.grade=keep.grade; S.draft.cls=keep.cls;
+    S.view="info"; return render();
+  }
+  if(act==="copy-code"){ return copyText(b64enc(S.last)); }
+
+  /* --- 교사 --- */
+  if(act==="pin-ok"){
+    const p=document.getElementById("pin").value.trim();
+    if(p===S.pin){ S.teacherOK=true; return render(); }
+    return toast("비밀번호가 다릅니다");
+  }
+  if(act==="tv"){ S.tview=v; S.seatSel=null; return render(); }
+
+  /* --- 자리 배치 --- */
+  if(act==="cols"){
+    S.cols = clamp(S.cols + Number(v), 2, 5);
+    return render();
+  }
+  if(act==="seat-shuffle"){
+    delete S.seatCache[S.cls]; S.seatSel=null; toast("자리를 다시 섞었습니다"); return render();
+  }
+  if(act==="seat-cancel"){ S.seatSel=null; return render(); }
+  if(act==="desk"){
+    const i=Number(b.dataset.i);
+    if(S.seatSel===null){ S.seatSel=i; return render(); }
+    if(S.seatSel===i){ S.seatSel=null; return render(); }
+    const arr=S.seatCache[S.cls];
+    const a=arr.indexOf(S.seatSel), c=arr.indexOf(i);
+    if(a>=0&&c>=0){ [arr[a],arr[c]]=[arr[c],arr[a]]; toast("자리를 바꿨습니다"); }
+    S.seatSel=null; return render();
+  }
+  if(act==="seat-print"){ window.print(); return; }
+  if(act==="export-seats") return exportSeats();
+  if(act==="sel"){ S.sel = S.sel===id?null:id; return render(); }
+  if(act==="unsel"){ S.sel=null; return render(); }
+  if(act==="repair"){ delete S.pairsCache[S.cls]; delete S.seatCache[S.cls]; S.swapFrom=null; toast("자동 배정 완료"); return render(); }
+  if(act==="swap-cancel"){ S.swapFrom=null; return render(); }
+  if(act==="swap"){
+    if(!S.swapFrom){ S.swapFrom=id; return render(); }
+    if(S.swapFrom===id){ S.swapFrom=null; return render(); }
+    const list=classes()[S.cls]||[];
+    const pairs=getPairs(S.cls,list);
+    let a=null,bb=null;
+    pairs.forEach((p,pi)=>p.members.forEach((m,mi)=>{
+      if(m.id===S.swapFrom) a={pi,mi};
+      if(m.id===id) bb={pi,mi};
+    }));
+    if(a&&bb){
+      const t=pairs[a.pi].members[a.mi];
+      pairs[a.pi].members[a.mi]=pairs[bb.pi].members[bb.mi];
+      pairs[bb.pi].members[bb.mi]=t;
+      savePairs(S.cls,pairs);
+      toast("자리를 바꿨습니다");
+    }
+    S.swapFrom=null; return render();
+  }
+  if(act==="export-raw") return exportRaw();
+  if(act==="export-pairs") return exportPairs();
+  if(act==="export-matrix") return exportMatrix();
+  if(act==="export-json"){
+    if(!S.students.length) return toast("응답이 없습니다");
+    return copyText(S.students.map(s=>b64enc(s)).join("\n"));
+  }
+  if(act==="import"){
+    const ta=document.getElementById("imp");
+    const raw=ta.value;
+    /* 구글폼 응답 시트를 통째로 붙여넣어도 코드만 골라냅니다 */
+    let lines = raw.match(/HSPAIR1\.[A-Za-z0-9+/=]+/g) || [];
+    if(!lines.length)
+      lines = raw.split(/\n/).map(x=>x.trim().replace(/^["']+|["']+$/g,"").replace(/\s+/g,"")).filter(Boolean);
+    let ok=0,dup=0,fail=0;
+    lines.forEach(l=>{
+      try{
+        const o=b64dec(l);
+        if(!o||!o.answers||!o.name){ fail++; return; }
+        if(S.students.some(s=>s.name===o.name && s.grade===o.grade && s.cls===o.cls)){ dup++; return; }
+        o.id="S"+(S.seq++);
+        S.students.push(o); ok++;
+      }catch(err){ fail++; }
+    });
+    S.pairsCache={}; S.seatCache={}; S.importText="";
+    toast(`불러오기 완료 — 추가 ${ok} / 중복 ${dup} / 실패 ${fail}`);
+    return render();
+  }
+  if(act==="del-one"){
+    if(!S.sel) return;
+    S.students=S.students.filter(s=>s.id!==S.sel);
+    S.sel=null; S.pairsCache={}; S.seatCache={}; toast("삭제했습니다"); return render();
+  }
+  if(act==="reset"){
+    if(!confirm("모든 응답 데이터를 지웁니다. 계속할까요?")) return;
+    S.students=[]; S.sel=null; S.pairsCache={}; S.seatCache={}; S.cls=null; toast("초기화 완료"); return render();
+  }
+  if(act==="setpin"){
+    const np=document.getElementById("newpin").value.trim();
+    if(np.length<4) return toast("4자리 이상 입력하세요");
+    S.pin=np; toast("비밀번호를 변경했습니다"); return render();
+  }
+});
+
+document.addEventListener("change",e=>{
+  if(e.target.id==="clssel"){ S.cls=e.target.value; S.sel=null; S.swapFrom=null; S.seatSel=null; render(); }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && e.target.id==="pin"){ document.querySelector('[data-act="pin-ok"]').click(); }
+});
+
+render();
+</script>
+</body>
+</html>
