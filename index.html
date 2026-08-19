@@ -616,14 +616,41 @@ function persona(s){
 /* 배포한 웹앱 주소. 비워두면 서버 없이 「코드 복사 → 붙여넣기」 방식으로 동작합니다. */
 const API = "https://script.google.com/macros/s/AKfycbzmA2sQ0Puz4EWYPcdMFUnXtsFnNRolourimgdB2aNXgmfn3JlL9_lmMesCPH1FLNmR/exec";
 
-function api(payload){
-  if(!API) return Promise.reject(new Error("no-api"));
+function apiPost(payload){
   return fetch(API, {
     method:"POST",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body: JSON.stringify(payload),
     redirect:"follow"
-  }).then(r=>r.json());
+  }).then(r=>{
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  });
+}
+
+/* POST가 막히는 환경을 위한 예비 경로 (script 태그 방식) */
+function apiJsonp(params){
+  return new Promise((resolve,reject)=>{
+    const cb="__hs"+Math.random().toString(36).slice(2,9);
+    const el=document.createElement("script");
+    const timer=setTimeout(()=>{done();reject(new Error("timeout"));},20000);
+    function done(){ clearTimeout(timer); try{delete window[cb];}catch(e){window[cb]=undefined;} if(el.parentNode) el.remove(); }
+    window[cb]=d=>{ done(); resolve(d); };
+    el.onerror=()=>{ done(); reject(new Error("script error")); };
+    const q=Object.keys(params).map(k=>encodeURIComponent(k)+"="+encodeURIComponent(params[k])).join("&");
+    el.src=API+"?"+q+"&callback="+cb;
+    document.body.appendChild(el);
+  });
+}
+
+function api(payload){
+  if(!API) return Promise.reject(new Error("no-api"));
+  return apiPost(payload).catch(err=>{
+    /* 제출은 반드시 성공해야 하므로 예비 경로로 한 번 더 시도합니다.
+       (조회는 비밀번호가 주소에 남지 않도록 POST만 사용) */
+    if(payload.action==="submit") return apiJsonp(payload);
+    throw err;
+  });
 }
 
 /* =========================================================
@@ -650,6 +677,7 @@ const S = {
   cols:3,                   // 분단 수
   importText:"",
   sendState:"idle",         // idle | sending | sent | fail | off  (학생 응답 전송 상태)
+  sendErr:"",               // 전송 실패 원인 (진단용)
   loading:false,            // 교사 화면 서버 조회 중
   online:false              // 서버에서 불러온 자료인지
 };
@@ -850,7 +878,8 @@ function sendBox(code){
       <div class="row" style="margin-top:10px">
         <button class="btn sm dark" style="width:100%" data-act="copy-code">코드 복사</button>
       </div>
-      ${S.sendState==="fail"?`<button class="btn sm ghost" style="width:100%;margin-top:8px" data-act="resend">🔄 다시 전송해보기</button>`:""}
+      ${S.sendState==="fail"?`<button class="btn sm ghost" style="width:100%;margin-top:8px" data-act="resend">🔄 다시 전송해보기</button>
+      <p class="muted" style="margin:8px 0 0;font-size:11px;word-break:break-all">진단용 정보: ${esc(S.sendErr||"알 수 없음")}</p>`:""}
     </div>`;
 }
 
@@ -1295,8 +1324,12 @@ function submit(){
   render();
   if(API){
     api({action:"submit", code:b64enc(s)})
-      .then(r=>{ S.sendState = (r && r.ok) ? "sent" : "fail"; if(S.view==="done") render(); })
-      .catch(()=>{ S.sendState="fail"; if(S.view==="done") render(); });
+      .then(r=>{
+        S.sendState = (r && r.ok) ? "sent" : "fail";
+        S.sendErr = (r && r.ok) ? "" : ("서버 응답: "+JSON.stringify(r));
+        if(S.view==="done") render();
+      })
+      .catch(e=>{ S.sendState="fail"; S.sendErr=String(e && e.message || e); if(S.view==="done") render(); });
   }
 }
 
@@ -1389,8 +1422,8 @@ document.addEventListener("click",e=>{
     if(!API) return;
     S.sendState="sending"; render();
     api({action:"submit", code:b64enc(S.last)})
-      .then(r=>{ S.sendState=(r&&r.ok)?"sent":"fail"; render(); })
-      .catch(()=>{ S.sendState="fail"; render(); });
+      .then(r=>{ S.sendState=(r&&r.ok)?"sent":"fail"; S.sendErr=(r&&r.ok)?"":("서버 응답: "+JSON.stringify(r)); render(); })
+      .catch(e=>{ S.sendState="fail"; S.sendErr=String(e && e.message || e); render(); });
     return;
   }
   if(act==="refresh"){
