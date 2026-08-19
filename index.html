@@ -611,6 +611,22 @@ function persona(s){
 }
 
 /* =========================================================
+   3.5 서버 연동 (구글 앱스 스크립트)
+   ========================================================= */
+/* 배포한 웹앱 주소. 비워두면 서버 없이 「코드 복사 → 붙여넣기」 방식으로 동작합니다. */
+const API = "https://script.google.com/macros/s/AKfycbzmA2sQ0Puz4EWYPcdMFUnXtsFnNRolourimgdB2aNXgmfn3JlL9_lmMesCPH1FLNmR/exec";
+
+function api(payload){
+  if(!API) return Promise.reject(new Error("no-api"));
+  return fetch(API, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(payload),
+    redirect:"follow"
+  }).then(r=>r.json());
+}
+
+/* =========================================================
    4. 상태
    ========================================================= */
 const S = {
@@ -632,7 +648,10 @@ const S = {
   seatCache:{},             // 반별 자리 순서 (책상 배열 순서)
   seatSel:null,             // 자리 교체용 선택
   cols:3,                   // 분단 수
-  importText:""
+  importText:"",
+  sendState:"idle",         // idle | sending | sent | fail | off  (학생 응답 전송 상태)
+  loading:false,            // 교사 화면 서버 조회 중
+  online:false              // 서버에서 불러온 자료인지
 };
 
 function blankDraft(){
@@ -808,6 +827,33 @@ function viewQ(){
   </div>`;
 }
 
+/* 전송 상태에 따라 안내가 달라집니다 */
+function sendBox(code){
+  if(S.sendState==="sending")
+    return `<div class="card center"><h3 style="margin:0">📡 선생님께 전송 중…</h3>
+      <p class="muted" style="margin:6px 0 0">잠시만 기다려줘. 이 화면을 닫지 마!</p></div>`;
+
+  if(S.sendState==="sent")
+    return `<div class="card center" style="border-color:#a9dcc4;background:#f2fbf7">
+      <div style="font-size:34px">✅</div>
+      <h3 style="margin:6px 0 2px">선생님께 전송 완료!</h3>
+      <p class="muted" style="margin:0">더 할 일 없어. 수고했어 👍</p></div>`;
+
+  /* fail 또는 서버 미사용 — 예전 방식(코드 복사)으로 안내 */
+  return `<div class="card">
+      <h3>${S.sendState==="fail"?"⚠️ 자동 전송이 안 됐어":"📨 선생님께 응답 전달하기"}</h3>
+      <p class="muted" style="margin-top:-4px">
+        ${S.sendState==="fail"
+          ? "인터넷이 불안정한 것 같아. 아래 코드를 복사해서 선생님께 보내줘."
+          : "아래 코드를 복사해서 선생님께 보내줘."}</p>
+      <div class="codebox">${esc(code)}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm dark" style="width:100%" data-act="copy-code">코드 복사</button>
+      </div>
+      ${S.sendState==="fail"?`<button class="btn sm ghost" style="width:100%;margin-top:8px" data-act="resend">🔄 다시 전송해보기</button>`:""}
+    </div>`;
+}
+
 function viewDone(){
   const s=S.last, p=persona(s);
   const code=b64enc(s);
@@ -824,14 +870,7 @@ function viewDone(){
       <p class="muted" style="margin:0">${esc(s.name)} (${s.grade}학년 ${DEPTNAME[deptOf(s)]} ${esc(s.cls)}반) 응답이 저장됐어.</p>
     </div>
 
-    <div class="card">
-      <h3>📨 선생님께 응답 전달하기</h3>
-      <p class="muted" style="margin-top:-4px">각자 폰으로 했다면 아래 코드를 복사해서 선생님께 보내줘.</p>
-      <div class="codebox">${esc(code)}</div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn sm dark" style="width:100%" data-act="copy-code">코드 복사</button>
-      </div>
-    </div>
+    ${sendBox(code)}
 
     <button class="btn ghost" data-act="next-student">다음 학생 설문하기</button>
     <p class="muted center" style="margin-top:12px">이 기기 응답 ${S.students.length}명</p>
@@ -845,13 +884,16 @@ function viewTeacherLock(){
   return `
   <div class="wrap">
     <div class="card center" style="margin-top:40px">
-      <div style="font-size:44px">🔒</div>
+      <div style="font-size:44px">${S.loading?"⏳":"🔒"}</div>
       <h2 style="margin-top:8px">교사용 화면</h2>
-      <p class="muted">비밀번호를 입력하세요 (기본 1234)</p>
+      <p class="muted">${API
+        ? "비밀번호를 입력하면 학생 응답을 바로 불러옵니다."
+        : "비밀번호를 입력하세요 (기본 1234)"}</p>
       <div class="field" style="margin-top:14px">
-        <input id="pin" type="password" inputmode="numeric" placeholder="● ● ● ●" style="text-align:center;letter-spacing:8px;font-size:22px">
+        <input id="pin" type="password" placeholder="비밀번호" style="text-align:center;letter-spacing:3px;font-size:19px" ${S.loading?"disabled":""}>
       </div>
-      <button class="btn" data-act="pin-ok">확인</button>
+      <button class="btn" data-act="pin-ok" ${S.loading?"disabled":""}>${S.loading?"불러오는 중…":"들어가기"}</button>
+      ${API?`<p class="muted" style="margin:12px 0 0;font-size:12px">비밀번호는 담당 선생님께 문의하세요.</p>`:""}
     </div>
   </div>`;
 }
@@ -866,6 +908,10 @@ function viewTeacher(){
       <div class="stat"><div class="n">${S.students.length}</div><div class="l">총 응답 학생</div></div>
       <div class="stat"><div class="n">${keys.length}</div><div class="l">반 수</div></div>
       <div class="stat"><div class="n">${S.cls?cmap[S.cls].length:0}</div><div class="l">선택한 반 인원</div></div>
+      <div class="stat" style="display:flex;flex-direction:column;justify-content:center;gap:4px">
+        <div class="l">${S.online?"🟢 서버에서 불러옴":"⚪ 직접 붙여넣기"}</div>
+        ${API?`<button class="btn sm ghost" style="width:100%;padding:6px" data-act="refresh">🔄 새로 불러오기</button>`:""}
+      </div>
     </div>`;
 
   if(!S.students.length){
@@ -1103,7 +1149,7 @@ function importCard(){
   return `
   <div class="card">
     <h3>📥 학생 응답 코드 불러오기</h3>
-    <p class="muted" style="margin-top:-4px">학생들이 각자 기기에서 제출하고 복사한 코드를 붙여넣으세요. <b>구글폼 응답 시트에서 이름·시간 열까지 통째로 복사해 붙여넣어도</b> 코드만 알아서 골라냅니다. (같은 반 동명이인은 중복 처리되니 확인해 주세요)</p>
+    <p class="muted" style="margin-top:-4px">${API?"<b>평소에는 쓸 일이 없습니다.</b> 학생 응답은 자동으로 서버에 저장됩니다. 전송이 실패한 학생이 있을 때만 사용하세요.<br>":""}학생들이 각자 기기에서 제출하고 복사한 코드를 붙여넣으세요. <b>구글폼 응답 시트에서 이름·시간 열까지 통째로 복사해 붙여넣어도</b> 코드만 알아서 골라냅니다. (같은 반 동명이인은 중복 처리되니 확인해 주세요)</p>
     <div class="field">
       <textarea id="imp" rows="5" placeholder="HSPAIR1.xxxxx&#10;HSPAIR1.yyyyy&#10;&#10;또는 구글폼 시트 내용을 그대로 붙여넣기">${esc(S.importText)}</textarea>
     </div>
@@ -1245,7 +1291,37 @@ function submit(){
   S.last=s;
   S.pairsCache={}; S.seatCache={};  // 인원 바뀌면 재계산
   S.view="done";
+  S.sendState = API ? "sending" : "off";
   render();
+  if(API){
+    api({action:"submit", code:b64enc(s)})
+      .then(r=>{ S.sendState = (r && r.ok) ? "sent" : "fail"; if(S.view==="done") render(); })
+      .catch(()=>{ S.sendState="fail"; if(S.view==="done") render(); });
+  }
+}
+
+/* 서버에서 전체 응답 불러오기 */
+function loadFromServer(pw){
+  S.loading=true; render();
+  return api({action:"list", pw:pw}).then(r=>{
+    S.loading=false;
+    if(!r || !r.ok){
+      if(r && r.error==="auth") { toast("비밀번호가 다릅니다"); return false; }
+      toast("불러오기에 실패했습니다"); return false;
+    }
+    S.students = r.students || [];
+    S.students.forEach((x,i)=>{ x.id = x.id || ("R"+(i+1)); });
+    S.seq = S.students.length+1;
+    S.pairsCache={}; S.seatCache={}; S.sel=null; S.cls=null;
+    S.online=true; S.teacherOK=true;
+    toast(`${S.students.length}명 불러왔습니다`);
+    return true;
+  }).catch(()=>{
+    S.loading=false;
+    toast("서버에 연결할 수 없습니다 — 오프라인 모드로 들어갑니다");
+    S.teacherOK=true; S.online=false; S.tview="data";
+    return false;
+  }).then(v=>{ render(); return v; });
 }
 
 document.getElementById("tab-s").onclick=()=>{ S.mode="student"; render(); };
@@ -1303,9 +1379,25 @@ document.addEventListener("click",e=>{
 
   /* --- 교사 --- */
   if(act==="pin-ok"){
-    const p=document.getElementById("pin").value.trim();
-    if(p===S.pin){ S.teacherOK=true; return render(); }
+    const pw=document.getElementById("pin").value.trim();
+    if(!pw) return toast("비밀번호를 입력하세요");
+    if(API) return loadFromServer(pw);
+    if(pw===S.pin){ S.teacherOK=true; return render(); }
     return toast("비밀번호가 다릅니다");
+  }
+  if(act==="resend"){
+    if(!API) return;
+    S.sendState="sending"; render();
+    api({action:"submit", code:b64enc(S.last)})
+      .then(r=>{ S.sendState=(r&&r.ok)?"sent":"fail"; render(); })
+      .catch(()=>{ S.sendState="fail"; render(); });
+    return;
+  }
+  if(act==="refresh"){
+    if(!API) return toast("서버가 연결돼 있지 않습니다");
+    const pw=prompt("비밀번호를 다시 입력하세요");
+    if(pw) loadFromServer(pw.trim());
+    return;
   }
   if(act==="tv"){ S.tview=v; S.seatSel=null; return render(); }
 
